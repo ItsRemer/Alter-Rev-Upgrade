@@ -138,7 +138,7 @@ fun Player.setInterfaceEvents(
     to: Int,
     setting: Int,
 ) {
-    write(IfSetEvents(interfaceId = interfaceId, componentId = component, start = from, end = to, events = setting))
+    write(IfSetEventsV2(interfaceId = interfaceId, componentId = component, start = from, end = to, events1 = setting, events2 = 0))
 }
 
 fun Player.setInterfaceEvents(
@@ -147,7 +147,7 @@ fun Player.setInterfaceEvents(
     range: IntRange,
     setting: Int,
 ) {
-    write(IfSetEvents(interfaceId = interfaceId, componentId = component, start = range.first, end = range.last, events = setting))
+    write(IfSetEventsV2(interfaceId = interfaceId, componentId = component, start = range.first, end = range.last, events1 = setting, events2 = 0))
 }
 
 fun Player.setInterfaceEvents(
@@ -161,7 +161,7 @@ fun Player.setInterfaceEvents(
         list.add(it.flag)
     }
     val settings = list.reduce(Int::or)
-    write(IfSetEvents(interfaceId = interfaceId, componentId = component, start = range.first, end = range.last, events = settings))
+    write(IfSetEventsV2(interfaceId = interfaceId, componentId = component, start = range.first, end = range.last, events1 = settings, events2 = 0))
 }
 
 fun Player.setInterfaceEvents(
@@ -170,7 +170,7 @@ fun Player.setInterfaceEvents(
     range: IntRange,
     setting: InterfaceEvent,
 ) {
-    write(IfSetEvents(interfaceId = interfaceId, componentId = component, start = range.first, end = range.last, events = setting.flag))
+    write(IfSetEventsV2(interfaceId = interfaceId, componentId = component, start = range.first, end = range.last, events1 = setting.flag, events2 = 0))
 }
 
 fun Player.setComponentText(

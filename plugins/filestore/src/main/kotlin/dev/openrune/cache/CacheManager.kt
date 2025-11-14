@@ -24,25 +24,94 @@ object CacheManager {
     private val dbrows = mutableMapOf<Int, DBRowType>()
 
     fun init(cachePath: Path, cacheRevision: Int) {
-        init(Cache.load(cachePath, false), cacheRevision)
+        println("Attempting to load cache from: $cachePath")
+        println("Expected cache revision: $cacheRevision")
+        
+        // Try to detect cache version from CRC/metadata
+        try {
+            val loadedCache = Cache.load(cachePath, false)
+            println("Cache loaded successfully, initializing decoders...")
+            init(loadedCache, cacheRevision)
+        } catch (e: Exception) {
+            System.err.println("CRITICAL ERROR: Failed to load cache from $cachePath")
+            System.err.println("Make sure:")
+            System.err.println("  1. The cache directory exists and contains .dat2 and .idx files")
+            System.err.println("  2. The cache is not corrupted")
+            System.err.println("  3. The cache is actually for revision $cacheRevision")
+            throw e
+        }
     }
 
     @JvmStatic
     fun init(cache: Cache, cacheRevision: Int) {
+        // Set cache and revision BEFORE loading decoders so they can access it
         this.cacheRevision = cacheRevision
         this.cache = cache
-        npcs.putAll(NPCDecoder().load(cache))
-        objects.putAll(ObjectDecoder().load(cache))
-        items.putAll(ItemDecoder().load(cache))
-        varbits.putAll(VarBitDecoder().load(cache))
-        varps.putAll(VarDecoder().load(cache))
-        anims.putAll(SequenceDecoder().load(cache))
-        enums.putAll(EnumDecoder().load(cache))
-        healthBars.putAll(HealthBarDecoder().load(cache))
-        hitsplats.putAll(HitSplatDecoder().load(cache))
-        structs.putAll(StructDecoder().load(cache))
-        dbtables.putAll(DBTableDecoder().load(cache))
-        dbrows.putAll(DBRowDecoder().load(cache))
+        
+        println("Loading cache definitions for revision $cacheRevision...")
+        
+        try {
+            println("  Loading NPCs...")
+            npcs.putAll(NPCDecoder().load(cache))
+            println("  Loaded ${npcs.size} NPCs")
+            
+            println("  Loading Objects...")
+            objects.putAll(ObjectDecoder().load(cache))
+            println("  Loaded ${objects.size} Objects")
+            
+            println("  Loading Items...")
+            items.putAll(ItemDecoder().load(cache))
+            println("  Loaded ${items.size} Items")
+            
+            println("  Loading Varbits...")
+            varbits.putAll(VarBitDecoder().load(cache))
+            println("  Loaded ${varbits.size} Varbits")
+            
+            println("  Loading Varps...")
+            varps.putAll(VarDecoder().load(cache))
+            println("  Loaded ${varps.size} Varps")
+            
+            println("  Loading Animations...")
+            anims.putAll(SequenceDecoder().load(cache))
+            println("  Loaded ${anims.size} Animations")
+            
+            println("  Loading Enums...")
+            enums.putAll(EnumDecoder().load(cache))
+            println("  Loaded ${enums.size} Enums")
+            
+            println("  Loading HealthBars...")
+            healthBars.putAll(HealthBarDecoder().load(cache))
+            println("  Loaded ${healthBars.size} HealthBars")
+            
+            println("  Loading Hitsplats...")
+            hitsplats.putAll(HitSplatDecoder().load(cache))
+            println("  Loaded ${hitsplats.size} Hitsplats")
+            
+            println("  Loading Structs...")
+            structs.putAll(StructDecoder().load(cache))
+            println("  Loaded ${structs.size} Structs")
+            
+            println("  Loading DBTables...")
+            dbtables.putAll(DBTableDecoder().load(cache))
+            println("  Loaded ${dbtables.size} DBTables")
+            
+            println("  Loading DBRows...")
+            dbrows.putAll(DBRowDecoder().load(cache))
+            println("  Loaded ${dbrows.size} DBRows")
+            
+            println("Cache definitions loaded successfully!")
+        } catch (e: Exception) {
+            System.err.println("ERROR: Failed to load cache definitions!")
+            System.err.println("Cache revision: $cacheRevision")
+            System.err.println("Error: ${e.message}")
+            System.err.println("\nPossible solutions:")
+            System.err.println("  1. Verify your cache is actually revision $cacheRevision")
+            System.err.println("  2. Try downloading a fresh revision $cacheRevision cache")
+            System.err.println("  3. Check if your cache files are corrupted")
+            System.err.println("  4. Ensure main_file_cache.dat2 and .idx files exist")
+            e.printStackTrace()
+            throw RuntimeException("Failed to initialize cache - see error above for details", e)
+        }
     }
 
     private inline fun <T> getOrDefault(map: Map<Int, T>, id: Int, default: T, typeName: String): T {

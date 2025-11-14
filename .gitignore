@@ -2,12 +2,15 @@
 build/
 g=out/
 gen/
+**/bin/
+/.vscode/
 
 gradlew
 gradlew.bat
 
 /data/saves/
 /data/rsa/
+/data/cache/
 /data/xteas.json
 /data/xteas.json.backup
 /cfg/
@@ -21,3 +24,7 @@ first-launch-example
 /dev-settings.yml
 dump.hprof
 /.kotlin/
+
+# Reference repositories
+/rsprox/
+/OpenRune-filestore/

@@ -118,6 +118,9 @@ class NPCDecoder : DefinitionDecoder<NpcType>(CONFIGS) {
             122 -> lowPriorityFollowerOps = true
             123 -> isFollower = true
             124 -> height = buffer.readUnsignedShort()
+            126 -> buffer.readUnsignedShort() // footprintSize - added for revision 235
+            145 -> {} // canHideForOverlap = true - added for revision 235
+            146 -> buffer.readUnsignedShort() // overlapTintHSL - added for revision 235
             249 -> readParameters(buffer)
             else -> logger.info { "Unable to decode Npcs [${opcode}]" }
         }

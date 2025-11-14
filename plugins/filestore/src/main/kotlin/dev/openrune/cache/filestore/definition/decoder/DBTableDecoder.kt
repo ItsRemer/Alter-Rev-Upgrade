@@ -30,10 +30,14 @@ class DBTableDecoder : DefinitionDecoder<DBTableType>(CONFIGS) {
 
                     val columnTypes = Array(buffer.readUnsignedByte()) {
                         try {
-                            ScriptVarType.forId((buffer.readSmart()))!!
+                            val typeId = buffer.readSmart()
+                            ScriptVarType.forId(typeId) ?: run {
+                                logger.warn { "Unknown var type ID $typeId for db table $id, using INTEGER as fallback" }
+                                ScriptVarType.INTEGER
+                            }
                         } catch (e: Exception) {
-                            logger.error(e) { "Unable to decode var type for db table $id" }
-                            throw e
+                            logger.warn { "Unable to decode var type for db table $id column, using INTEGER as fallback: ${e.message}" }
+                            ScriptVarType.INTEGER
                         }
                     }
                     types[columnId] = columnTypes

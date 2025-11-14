@@ -27,7 +27,11 @@ class DBRowDecoder : DefinitionDecoder<DBRowType>(CONFIGS) {
                     if (columnId == 0xFF) break
 
                     val columnTypes = Array(buffer.readUnsignedByte()) {
-                        ScriptVarType.forId(buffer.readSmart())!!
+                        val typeId = buffer.readSmart()
+                        ScriptVarType.forId(typeId) ?: run {
+                            logger.warn { "Unknown var type ID $typeId in DBRow, using INTEGER as fallback" }
+                            ScriptVarType.INTEGER
+                        }
                     }
                     types[columnId] = columnTypes
                     columnValues[columnId] = decodeColumnFields(buffer, columnTypes)

@@ -121,16 +121,24 @@ abstract class ReadOnlyCache(indexCount: Int) : dev.openrune.cache.filestore.Cac
         if (version < 5 || version > 7) {
             throw RuntimeException("Unknown version: $version")
         }
+        // Match OpenRune-FileStore exactly: read revision for version >= 6
         if (version >= 6) {
             val revision = reader.readInt()
             versionTable?.revision(indexId, revision)
         }
+        
         val flags = reader.readByte()
-        val archiveCount = reader.readSmart(version)
+        val archiveCount = reader.readArchiveCount(version)
+        
+        // Validate archiveCount is reasonable - some indices can have very large counts
+        if (archiveCount < 0 || archiveCount > 100000) {
+            throw RuntimeException("Invalid archiveCount: $archiveCount for index $indexId (version $version).")
+        }
+        
         var previous = 0
         var highest = 0
         val archiveIds = IntArray(archiveCount) {
-            val archiveId = reader.readSmart(version) + previous
+            val archiveId = reader.readArchiveId(version) + previous
             previous = archiveId
             if (archiveId > highest) {
                 highest = archiveId
@@ -144,14 +152,22 @@ abstract class ReadOnlyCache(indexCount: Int) : dev.openrune.cache.filestore.Cac
                 hashes[reader.readInt()] = archiveId
             }
         }
+        // Match OpenRune-FileStore skip structure
+        reader.skip(archiveCount * 4) // Crc
+        if (flags and HASH_FLAG != 0) {
+            reader.skip(archiveCount * 4)
+        }
         if (flags and WHIRLPOOL_FLAG != 0) {
             reader.skip(archiveCount * WHIRLPOOL_SIZE)
         }
-        reader.skip(archiveCount * 8) // Crc & revisions
+        if (flags and SIZE_FLAG != 0) {
+            reader.skip(archiveCount * 8) // Uncompressed/compressed size
+        }
+        reader.skip(archiveCount * 4) // Version
         val archiveSizes = IntArray(highest + 1)
         for (i in 0 until archiveCount) {
             val id = archiveIds[i]
-            val size = reader.readSmart(version)
+            val size = reader.readArchiveSize(version)
             archiveSizes[id] = size
         }
         fileCounts[indexId] = archiveSizes
@@ -206,6 +222,8 @@ abstract class ReadOnlyCache(indexCount: Int) : dev.openrune.cache.filestore.Cac
         private val logger = KotlinLogging.logger {}
         private const val NAME_FLAG = 0x1
         private const val WHIRLPOOL_FLAG = 0x2
+        private const val SIZE_FLAG = 0x4
+        private const val HASH_FLAG = 0x8
 
         const val INDEX_SIZE = 6
         const val WHIRLPOOL_SIZE = 64
@@ -215,7 +233,24 @@ abstract class ReadOnlyCache(indexCount: Int) : dev.openrune.cache.filestore.Cac
         private const val SECTOR_HEADER_SIZE_BIG = 10
         private const val SECTOR_DATA_SIZE_BIG = 510
 
-        private fun dev.openrune.cache.filestore.buffer.BufferReader.readSmart(version: Int) = if (version >= 7) readBigSmart() else readUnsignedShort()
+        // Match OpenRune-FileStore: for version 7+, use readBigSmart(), otherwise use readUnsignedShort()
+        private fun dev.openrune.cache.filestore.buffer.BufferReader.readSmart(version: Int) = 
+            if (version >= 7) readBigSmart() else readUnsignedShort()
+        
+        // For archive IDs, use readSmart(version) which handles version differences
+        private fun dev.openrune.cache.filestore.buffer.BufferReader.readArchiveId(version: Int): Int {
+            return readSmart(version)
+        }
+        
+        // Archive sizes use readSmart(version) which handles version differences
+        private fun dev.openrune.cache.filestore.buffer.BufferReader.readArchiveSize(version: Int): Int {
+            return readSmart(version)
+        }
+        
+        // For archiveCount, use readSmart(version) which handles version differences
+        private fun dev.openrune.cache.filestore.buffer.BufferReader.readArchiveCount(version: Int): Int {
+            return readSmart(version)
+        }
 
         /**
          * Reads a section of a cache's archive

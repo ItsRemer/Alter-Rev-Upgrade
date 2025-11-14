@@ -115,6 +115,8 @@ class SequenceDecoder : DefinitionDecoder<SequenceType>(CONFIGS) {
                 if (CacheManager.cacheRevision < 226) {
                     rangeBegin = buffer.readUnsignedShort()
                     rangeEnd = buffer.readUnsignedShort()
+                } else {
+                    buffer.readByte() // verticalOffset - added for revision 226+
                 }
             }
 
@@ -125,6 +127,8 @@ class SequenceDecoder : DefinitionDecoder<SequenceType>(CONFIGS) {
                     mask!![buffer.readUnsignedByte()] = true
                 }
             }
+            
+            18 -> buffer.readString() // debugName - added for revision 226+
         }
     }
 }
