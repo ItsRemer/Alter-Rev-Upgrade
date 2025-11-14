@@ -99,8 +99,8 @@ object PlayerSaving {
 
     private fun validateAuthentication(previousXteas : IntArray, client: Client, block: LoginBlock<*>): PlayerLoadResult {
         when (val auth = block.authentication) {
-            is AuthenticationType.PasswordAuthentication<*> -> {
-                if (!BCrypt.checkpw(auth.password.asString(), client.passwordHash)) {
+            is AuthenticationType.PasswordAuthentication -> {
+                if (!BCrypt.checkpw(auth.toString(), client.passwordHash)) {
                     return PlayerLoadResult.INVALID_CREDENTIALS
                 }
             }
@@ -132,9 +132,9 @@ object PlayerSaving {
         client.attr.put(NEW_ACCOUNT_ATTR, true)
         client.attr.put(APPEARANCE_SET_ATTR, false)
 
-        if (block.authentication is AuthenticationType.PasswordAuthentication<*>) {
-            val passwordAuth = block.authentication as AuthenticationType.PasswordAuthentication<*>
-            client.passwordHash = BCrypt.hashpw(passwordAuth.password.asString(), BCrypt.gensalt(16))
+        if (block.authentication is AuthenticationType.PasswordAuthentication) {
+            val passwordAuth = block.authentication as AuthenticationType.PasswordAuthentication
+            client.passwordHash = BCrypt.hashpw(passwordAuth.toString(), BCrypt.gensalt(16))
         }
         client.tile = client.world.gameContext.home
     }

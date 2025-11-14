@@ -174,6 +174,12 @@ tasks.withType<ProcessResources> {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
+tasks.withType<Test> {
+    minHeapSize = "512m"
+    maxHeapSize = "2g"
+    jvmArgs = listOf("-XX:MaxMetaspaceSize=512m")
+}
+
 
 /**
  * @TODO Forgot about this one.

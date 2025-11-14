@@ -16,4 +16,5 @@ abstract class EntityUpdate<T : Entity>(
     abstract fun toMessage(): ZoneProt
 
     override fun toString(): String = toStringHelper().add("entity", entity).toString()
+
 }

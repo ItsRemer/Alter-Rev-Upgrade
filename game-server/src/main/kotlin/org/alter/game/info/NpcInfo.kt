@@ -104,7 +104,13 @@ class NpcInfo(var npc: Npc) {
         z: Int,
         instant: Boolean = false,
     ) {
-        info.setFaceCoord(x, z, instant)
+        val srcX = npc.tile.x * 64
+        val srcZ = npc.tile.z * 64
+        val dstX = x * 64
+        val dstZ = z * 64
+        val degreesX = (srcX - dstX).toDouble()
+        val degreesZ = (srcZ - dstZ).toDouble()
+        info.setFaceAngle((Math.atan2(degreesX, degreesZ) * 325.949).toInt() and 0x7ff)
     }
 
     fun setFacePathingEntity(index: Int) {

@@ -131,7 +131,7 @@ class ItemContainerTests {
         fun loadCache() {
             val path = Paths.get("..", "data", "cache")
 
-            CacheManager.init(path, 228)
+            CacheManager.init(path, 235)
 
             assertNotEquals(itemSize(), 0)
         }
